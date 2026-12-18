@@ -31,9 +31,9 @@ the PS5 to a USB drive instead (Media Gallery > select > Copy to USB drive).
 
 ## Quick start (the app)
 
-1. Double-click **`START PSN CLIPPA.bat`**. The CLIPPA app window opens
+1. Double-click **`START CLIPPA.bat`**. The CLIPPA app window opens
    (the first time, it installs what it needs). The old text menu is still there as
-   **`START PSN CLIPPA (Terminal).bat`**.
+   **`START PSN Clip Puller (Terminal).bat`**.
 2. In the app, open **Account & Settings** and follow the 3 sign-in steps:
    1. In your web browser, sign in at <https://www.playstation.com>.
    2. In the **same browser**, open <https://ca.account.sony.com/api/v1/ssocookie>.
@@ -114,7 +114,7 @@ messages; **Load older messages** goes further back.
 
 ## Terminal menu options
 
-Use **`START PSN CLIPPA (Terminal).bat`** for the old text menu.
+Use **`START PSN Clip Puller (Terminal).bat`** for the old text menu.
 
 | Option | What it does |
 |---|---|
@@ -170,8 +170,8 @@ playstation.com in your browser to fully revoke it.
 ## Files and folders
 
 ```
-START PSN CLIPPA.bat   opens the CLIPPA app window
-START PSN CLIPPA (Terminal).bat   the old text menu (options 1-7)
+START CLIPPA.bat   opens the CLIPPA app window
+START PSN Clip Puller (Terminal).bat   the old text menu (options 1-7)
 app_ui.py                   the app (local server on 127.0.0.1)
 ui\index.html               the app's screens
 clip_puller.py              main program (commands, pulling, state)
