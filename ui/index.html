@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="app-token" content="__APP_TOKEN__">
+<title>CLIPPA</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#131722; --panel2:#171c2a; --border:#232a3b; --border2:#2d3650;
+  --text:#e8ecf4; --muted:#8b95ab; --accent:#2e7dff; --accent2:#5a98ff;
+  --ok:#2fd18b; --warn:#f5b942; --bad:#ff5d6c;
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
+  font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;height:100vh}
+
+/* sidebar */
+.side{background:linear-gradient(180deg,#0f121a,#0b0d12);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#2e7dff,#6a4bff);box-shadow:0 6px 18px rgba(46,125,255,.35)}
+.logo svg{width:20px;height:20px}
+.brand b{font-size:16px;letter-spacing:.2px;display:block}
+.brand span{font-size:11px;color:var(--muted)}
+nav{display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:11px;border:1px solid transparent;background:transparent;
+  color:var(--muted);padding:10px 12px;border-radius:10px;text-align:left;transition:all .15s}
+.nav-btn svg{width:18px;height:18px;flex:none}
+.nav-btn:hover{background:var(--panel);color:var(--text)}
+.nav-btn.active{background:rgba(46,125,255,.14);color:#fff;border-color:rgba(46,125,255,.35)}
+.nav-btn.active svg{color:var(--accent2)}
+.side .spacer{flex:1}
+.quit{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:10px;
+  border:1px solid var(--border);background:var(--panel);color:var(--muted);transition:all .15s}
+.quit:hover{border-color:rgba(255,93,108,.5);color:var(--bad);background:rgba(255,93,108,.08)}
+.side .ver{text-align:center;color:#59627a;font-size:11px;margin-top:10px}
+
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px;
+  border-bottom:1px solid var(--border);background:rgba(11,13,18,.8)}
+.top h1{font-size:19px;margin:0;font-weight:600}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:#59627a}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(47,209,139,.6)}
+.dot.bad{background:var(--bad)}
+.dot.warn{background:var(--warn)}
+.content{flex:1;overflow:auto;padding:24px 26px 32px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat .label{color:var(--muted);font-size:12.5px}
+.stat .value{font-size:24px;font-weight:650;margin-top:6px;letter-spacing:-.3px}
+.stat .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mt{margin-top:16px}
+
+/* buttons */
+.btn{border:1px solid var(--border2);background:var(--panel2);color:var(--text);padding:9px 15px;
+  border-radius:10px;transition:all .15s;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.btn:hover{border-color:#3d4a6b;background:#1c2334;transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(46,125,255,.3)}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.big{padding:13px 22px;font-size:15px;border-radius:12px}
+.btn.danger{border-color:rgba(255,93,108,.4);color:#ff8a95}
+.btn.danger:hover{background:rgba(255,93,108,.1)}
+.btn.small{padding:6px 10px;font-size:12.5px;border-radius:8px}
+
+input[type=text],input[type=password],input[type=number],select{background:#0d1018;border:1px solid var(--border2);
+  border-radius:10px;padding:9px 12px;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,125,255,.18)}
+label.field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12.5px}
+.check{display:flex;align-items:center;gap:8px;color:var(--text);cursor:pointer;user-select:none}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+
+/* log */
+.log{background:#080a0f;border:1px solid var(--border);border-radius:10px;height:260px;overflow:auto;
+  padding:10px 12px;font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.55}
+.log .l{white-space:pre-wrap;word-break:break-word}
+.log .t{color:#4f5970;margin-right:8px}
+.log .l.new{color:#7fe3b0}
+.log .l.bad{color:#ff8a95}
+.log .empty{color:#4f5970}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--border2);color:var(--muted)}
+.badge.on{color:var(--ok);border-color:rgba(47,209,139,.4);background:rgba(47,209,139,.08)}
+
+/* library */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input[type=text]{flex:1;min-width:200px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 13px;border-radius:8px;transition:all .15s}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:var(--accent);color:#fff}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  transition:all .15s;cursor:pointer;display:flex;flex-direction:column}
+.tile:hover{border-color:rgba(46,125,255,.55);transform:translateY(-2px);box-shadow:var(--shadow)}
+.thumb{position:relative;aspect-ratio:16/9;background:#080a0f;overflow:hidden}
+.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .kind{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 7px;font-size:11px}
+.thumb .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .15s;background:rgba(0,0,0,.25)}
+.tile:hover .play{opacity:1}
+.play span{width:42px;height:42px;border-radius:50%;background:rgba(46,125,255,.9);display:grid;place-items:center;color:#fff;font-size:16px}
+.meta{padding:10px 12px 12px}
+.meta .game{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .line{color:var(--muted);font-size:12px;margin-top:3px;display:flex;justify-content:space-between;gap:6px}
+.meta .days{color:var(--warn)}
+.tile .actions{display:flex;gap:6px;padding:0 12px 12px}
+.empty-box{border:1px dashed var(--border2);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,4,8,.78);backdrop-filter:blur(6px);display:none;
+  align-items:center;justify-content:center;z-index:50;padding:24px}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--border2);border-radius:16px;max-width:1000px;width:100%;
+  box-shadow:var(--shadow);overflow:hidden}
+.modal .head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+.modal .head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal .stage{background:#000;display:grid;place-items:center;max-height:70vh}
+.modal .stage video,.modal .stage img{max-width:100%;max-height:70vh;display:block}
+.modal .stage.vertical video{max-height:72vh}
+.modal .foot{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.modal .foot .info{color:var(--muted);font-size:12.5px}
+.x{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;padding:2px 8px;border-radius:8px}
+.x:hover{color:#fff;background:var(--panel2)}
+
+/* shorts studio */
+.studio{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}
+.player{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+.player video{width:100%;height:100%}
+.shortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.shorttile{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .15s}
+.shorttile:hover{border-color:rgba(46,125,255,.55);transform:translateY(-2px)}
+.shorttile .thumb{aspect-ratio:9/16}
+.shorttile .meta{padding:8px 10px}
+.shorttile .meta .game{font-size:12px}
+
+/* account */
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.num{width:28px;height:28px;border-radius:50%;background:rgba(46,125,255,.16);color:var(--accent2);display:grid;place-items:center;font-weight:700;flex:none}
+.step .body{flex:1}
+.step .body p{margin:4px 0 10px;color:var(--muted)}
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;white-space:pre-wrap;display:none}
+.msg.ok{display:block;background:rgba(47,209,139,.1);border:1px solid rgba(47,209,139,.35);color:#9bf0c8}
+.msg.bad{display:block;background:rgba(255,93,108,.1);border:1px solid rgba(255,93,108,.35);color:#ffb0b7}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right;word-break:break-all}
+
+/* toast */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+  background:#1b2233;border:1px solid var(--border2);padding:10px 16px;border-radius:10px;transition:all .2s;z-index:80;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.closed{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;z-index:100;text-align:center}
+.closed.show{display:grid}
+@media (max-width:980px){.grid3,.grid2,.studio{grid-template-columns:1fr}}
+
+/* messages */
+.msgwrap{display:grid;grid-template-columns:320px 1fr;gap:14px;height:calc(100vh - 128px);min-height:480px}
+.msglist{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden}
+.msglist .top2{padding:12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border)}
+.msglist .top2 .row input{flex:1;min-width:0}
+.gscroll{overflow:auto;flex:1}
+.gitem{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid rgba(35,42,59,.6);cursor:pointer;transition:background .12s}
+.gitem:hover{background:var(--panel2)}
+.gitem.active{background:rgba(46,125,255,.13);box-shadow:inset 3px 0 0 var(--accent)}
+.avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#2e7dff,#6a4bff);font-size:14px}
+.avatar.dm{background:linear-gradient(135deg,#1fa2a6,#2e7dff)}
+.gitem .gbody{min-width:0;flex:1}
+.gitem .gname{display:flex;justify-content:space-between;gap:6px;font-weight:600}
+.gitem .gname span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gitem .gtime{color:var(--muted);font-size:11.5px;font-weight:400;flex:none}
+.gitem .gprev{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.gitem .unread{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-left:6px;vertical-align:middle}
+.thread{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden}
+.thread .thead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.thread .thead .tname{font-weight:650;font-size:16px}
+.thread .thead .tmembers{color:var(--muted);font-size:12px;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chatmsg{max-width:78%;align-self:flex-start}
+.chatmsg .who{font-size:12px;color:var(--muted);margin:0 0 3px 4px}
+.bubble{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;white-space:pre-wrap;word-break:break-word}
+.chatmsg.system{align-self:center;max-width:90%}
+.chatmsg.system .bubble{background:transparent;border-style:dashed;color:var(--muted);font-size:12.5px;text-align:center}
+.att{margin-top:6px;width:320px;max-width:100%;background:#080a0f;border:1px solid var(--border2);border-radius:12px;overflow:hidden}
+.att .pic{position:relative;aspect-ratio:16/9;background:#05070b;cursor:pointer;display:grid;place-items:center}
+.att .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.att .pic .play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.18)}
+.att .pic .play span{width:46px;height:46px;border-radius:50%;background:rgba(46,125,255,.92);display:grid;place-items:center;color:#fff}
+.att .pic .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 7px;font-size:11px}
+.att .abar{display:flex;gap:6px;align-items:center;padding:8px;flex-wrap:wrap}
+.att .abar .saved{color:var(--ok);font-size:12.5px;display:inline-flex;align-items:center;gap:4px}
+.att .pic .loading{color:var(--muted);font-size:12px}
+.feed .more{align-self:center}
+.placeholder{margin:auto;color:var(--muted);text-align:center;padding:30px}
+/* reply composer (v1.4.0) */
+.composer{border-top:1px solid var(--border);padding:10px 12px 12px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.composer[hidden]{display:none}
+.composer .crow{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;overflow-y:hidden;box-sizing:border-box;min-width:0;resize:none;min-height:40px;max-height:140px;background:var(--panel2);color:inherit;border:1px solid var(--border2);border-radius:12px;padding:10px 12px;font:inherit;line-height:1.35;outline:none}
+.composer textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,125,255,.18)}
+.composer textarea:disabled{opacity:.6}
+.composer .send{height:40px;padding:0 18px}
+.composer .hint{color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;gap:8px;padding:0 2px}
+.senderr{background:rgba(255,86,86,.1);border:1px solid rgba(255,86,86,.45);color:#ffb3b3;border-radius:10px;padding:7px 10px;font-size:12.5px}
+.sendok{color:var(--ok);font-size:12.5px}
+#gKindSeg button{white-space:nowrap;flex:1} .autopill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.autopill .adot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.autopill.on{color:#cfe0ff;border-color:rgba(46,125,255,.55);background:rgba(46,125,255,.12)}
+.autopill.on .adot{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.18)}
+.autopill.warn{color:#ffd68a;border-color:rgba(255,184,77,.55);background:rgba(255,184,77,.12)}
+.autopill.warn .adot{background:#ffb84d;box-shadow:none}
+.autonote{color:#ffd68a;font-size:11.5px;padding:0 2px}
+.autonote[hidden]{display:none}
+/* v1.5.0 polish */
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;margin-bottom:14px;border-radius:var(--radius);border:1px solid rgba(46,125,255,.45);background:linear-gradient(135deg,rgba(46,125,255,.16),rgba(106,75,255,.1))}
+.welcome[hidden]{display:none}
+.welcome h3{margin:0 0 4px;font-size:16px}
+.welcome p{margin:0;color:var(--muted);font-size:13px}
+.daydiv{align-self:center;font-size:11.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px 11px;margin:6px 0}
+.chatmsg.self{align-self:flex-end}
+.chatmsg.self .who{text-align:right;margin:0 4px 3px 0}
+.chatmsg.self .bubble{background:rgba(46,125,255,.18);border-color:rgba(46,125,255,.45)}
+.pbar{height:6px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:8px}
+.pbar[hidden]{display:none}
+.pbar > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2e7dff,#5ea2ff);transition:width .25s ease}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo" aria-label="CLIPPA"><svg viewBox="0 0 24 24" fill="none"><path d="M16.5 6.8A6.8 6.8 0 1 0 16.5 17.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><polygon points="11.5,8.2 18.2,12 11.5,15.8" fill="#fff"/></svg></div>
+      <div><b>CLIPPA</b><span>Clips &amp; chats to your PC</span></div>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-view="pull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>Pull &amp; Watch</button>
+      <button class="nav-btn" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Library</button>
+      <button class="nav-btn" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Messages</button>
+      <button class="nav-btn" data-view="shorts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="m11 9 4 3-4 3z"/></svg>Shorts Studio</button>
+      <button class="nav-btn" data-view="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account &amp; Settings</button>
+    </nav>
+    <div class="spacer"></div>
+    <button class="quit" id="quitBtn">Quit App</button>
+    <div class="ver" id="verLabel">CLIPPA</div>
+  </aside>
+
+  <section class="main">
+    <header class="top">
+      <h1 id="viewTitle">Pull &amp; Watch</h1>
+      <div class="pills">
+        <span class="pill"><span class="dot" id="dotAcct"></span><span id="pillAcct">Checking...</span></span>
+        <span class="pill" id="pillDl">0 downloads</span>
+        <span class="pill"><span class="dot" id="dotFf"></span><span id="pillFf">ffmpeg</span></span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- PULL & WATCH -->
+      <div class="view active" id="view-pull">
+        <div class="welcome" id="welcomeBanner" hidden>
+          <div>
+            <h3>Welcome to CLIPPA</h3>
+            <p>Connect your account in 3 quick steps to pull cloud captures and browse your group chat clips.</p>
+          </div>
+          <button class="btn primary" id="welcomeGo">Set up Sign-in</button>
+        </div>
+        <div class="grid3">
+          <div class="card stat"><div class="label">Account</div><div class="value" id="stAcct">...</div><div class="sub" id="stAcctSub"></div></div>
+          <div class="card stat"><div class="label">Downloaded</div><div class="value" id="stDl">...</div><div class="sub" id="stDlSub"></div></div>
+          <div class="card stat"><div class="label">Last pull</div><div class="value" id="stLast" style="font-size:20px">...</div><div class="sub" id="stLastSub"></div></div>
+        </div>
+
+        <div class="grid2 mt">
+          <div class="card">
+            <h3>Pull</h3>
+            <div class="row">
+              <button class="btn primary big" id="pullBtn">Pull Now</button>
+              <button class="btn big" id="debugBtn">Pull + Debug Log</button>
+              <span class="badge" id="pullBadge">Idle</span>
+            </div>
+            <p style="color:var(--muted);margin:12px 0 0">Downloads every new clip and screenshot into <b>downloads\</b>. Already saved items are skipped. The debug log goes to <b>logs\</b> with tokens removed.</p>
+          </div>
+          <div class="card">
+            <h3>Watch Mode</h3>
+            <div class="row">
+              <label class="field">Check every (minutes)
+                <input type="number" id="watchEvery" value="15" min="5" max="1440" step="1" style="width:120px">
+              </label>
+            </div>
+            <label class="check mt"><input type="checkbox" id="watchShort"> Auto-make 9:16 Short of each new clip</label>
+            <div class="row mt">
+              <button class="btn primary" id="watchBtn">Start Watch</button>
+              <span class="badge" id="watchBadge">Off</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <h3 style="margin:0">Live Activity</h3>
+            <button class="btn small" id="clearLog">Clear</button>
+          </div>
+          <div class="log" id="log"><div class="empty">Nothing yet. Hit Pull Now to start.</div></div>
+        </div>
+      </div>
+
+      <!-- LIBRARY -->
+      <div class="view" id="view-library">
+        <div class="toolbar">
+          <input type="text" id="search" placeholder="Search by game or file name...">
+          <div class="seg" id="filterSeg">
+            <button class="active" data-f="all">All</button>
+            <button data-f="video">Videos</button>
+            <button data-f="image">Screenshots</button>
+          </div>
+          <button class="btn" id="openDl">Open Downloads Folder</button>
+        </div>
+        <div class="lib" id="libGrid"></div>
+        <div class="empty-box" id="libEmpty" style="display:none">No clips yet. Hit Pull Now in Pull &amp; Watch, or save a clip from Messages.</div>
+      </div>
+
+      <!-- SHORTS -->
+      <div class="view" id="view-shorts">
+        <div class="studio">
+          <div class="card">
+            <h3>Source Clip</h3>
+            <select id="shortSrc" style="width:100%"></select>
+            <div class="player mt"><video id="shortVideo" controls preload="metadata"></video></div>
+            <div class="row mt" style="color:var(--muted);font-size:12.5px"><span id="shortTime">0.0 s</span><span id="shortDur"></span></div>
+          </div>
+          <div class="card">
+            <h3>Trim</h3>
+            <label class="field">Start (seconds)<input type="number" id="shortStart" min="0" step="0.1" placeholder="0 = beginning"></label>
+            <button class="btn small mt" id="useTime">Use Current Time</button>
+            <label class="field mt">Length (seconds)<input type="number" id="shortLen" min="0" step="0.1" placeholder="empty = rest of clip"></label>
+            <div class="row mt">
+              <button class="btn primary big" id="renderBtn">Render 9:16 Short</button>
+            </div>
+            <div class="msg" id="shortMsg"></div><div class="pbar" id="shortBar" hidden><span id="shortBarFill"></span></div>
+            <p style="color:var(--muted);font-size:12.5px">Output is full-frame 1080x1920, scaled to fill and centre-cropped, saved in <b>shorts\</b>. YouTube Shorts max is 3 minutes.</p>
+          </div>
+        </div>
+        <div class="card mt">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <h3 style="margin:0">Finished Shorts</h3>
+            <button class="btn small" id="openShorts">Open Shorts Folder</button>
+          </div>
+          <div class="shortgrid" id="shortsGrid"></div>
+          <div class="empty-box" id="shortsEmpty" style="display:none">No Shorts yet.</div>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="view" id="view-messages">
+        <div class="msgwrap">
+          <div class="msglist">
+            <div class="top2">
+              <input type="text" id="gSearch" placeholder="Search chats or people...">
+              <div class="row">
+                <div class="seg" id="gKindSeg" style="flex:1">
+                  <button class="active" data-k="all">All</button>
+                  <button data-k="group">Group Chats</button>
+                  <button data-k="dm">DMs</button>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn small" id="gRefresh" title="Refresh" style="flex:1">Refresh</button>
+                <button class="autopill on" id="autoPill" type="button" title="Auto-refresh every 15 seconds while Messages is open. Click to pause."><span class="adot"></span><span id="autoLbl">Auto: On</span></button>
+              </div>
+              <div class="autonote" id="autoNote" hidden></div>
+            </div>
+            <div class="gscroll" id="gList"></div>
+          </div>
+          <div class="thread">
+            <div class="thead" id="tHead" style="display:none">
+              <div style="min-width:0">
+                <div class="tname" id="tName"></div>
+                <div class="tmembers" id="tMembers"></div>
+              </div>
+              <div class="row">
+                <div class="seg" id="tFilterSeg">
+                  <button class="active" data-f="all">All</button>
+                  <button data-f="clips">Clips Only</button>
+                </div>
+                <button class="btn primary" id="pullAllBtn">Pull All Clips</button>
+              </div>
+            </div>
+            <div class="feed" id="feed"><div class="placeholder">Pick a group chat or DM on the left to see its messages and shared clips.</div></div>
+            <div class="composer" id="composer" hidden>
+              <div class="senderr" id="sendErr" hidden></div>
+              <div class="crow">
+                <textarea id="replyBox" rows="1" maxlength="1024" placeholder="Write a reply..."></textarea>
+                <button class="btn primary send" id="sendBtn">Send</button>
+              </div>
+              <div class="hint"><span id="sendNote">Enter to send, Shift+Enter for a new line</span><span id="charCount"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT -->
+      <div class="view" id="view-account">
+        <div class="grid2">
+          <div class="card">
+            <h3>Sign In</h3>
+            <div class="steps">
+              <div class="step"><div class="num">1</div><div class="body"><b>Sign in to your account</b>
+                <p>Opens the sign-in page in your web browser.</p>
+                <button class="btn" data-open="https://www.playstation.com">Open Sign-In Page</button></div></div>
+              <div class="step"><div class="num">2</div><div class="body"><b>Get your NPSSO code</b>
+                <p>In the <b>same browser</b>, open the code page. You'll see {"npsso":"..."}.</p>
+                <button class="btn" data-open="https://ca.account.sony.com/api/v1/ssocookie">Open Code Page</button></div></div>
+              <div class="step"><div class="num">3</div><div class="body" style="width:100%"><b>Paste the code</b>
+                <p>The 64-character value, or the whole line. It stays hidden and is never saved.</p>
+                <div class="row">
+                  <input type="password" id="npsso" placeholder="Paste NPSSO code" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px">
+                  <button class="btn primary" id="connectBtn">Connect Account</button>
+                </div>
+                <div class="msg" id="signinMsg"></div>
+              </div></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h3>Status</h3>
+              <div class="kv"><span>Account</span><span id="acctState">...</span></div>
+              <div class="kv"><span>Sign-in storage</span><span id="acctStore">...</span></div>
+              <div class="kv"><span>ffmpeg</span><span id="ffState">...</span></div>
+              <div class="kv"><span>Downloads folder</span><span id="dlPath">...</span></div>
+              <div class="row mt">
+                <button class="btn danger" id="signoutBtn">Sign Out</button>
+              </div>
+            </div>
+            <div class="card mt">
+              <h3>Folders</h3>
+              <div class="row">
+                <button class="btn" data-folder="downloads">Open Downloads Folder</button>
+                <button class="btn" data-folder="shorts">Open Shorts Folder</button>
+                <button class="btn" data-folder="logs">Open Logs Folder</button>
+                <button class="btn" data-folder="app">Open App Folder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- player modal -->
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="head"><b id="mTitle"></b><button class="x" id="mClose" title="Close">&times;</button></div>
+    <div class="stage" id="mStage"></div>
+    <div class="foot">
+      <div class="info" id="mInfo"></div>
+      <div class="row">
+        <button class="btn" id="mShort">Make 9:16 Short</button>
+        <button class="btn" id="mFolder">Open Downloads Folder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="closed" id="closed"><div><h2>CLIPPA is closed</h2><p style="color:var(--muted)">You can close this window now.</p></div></div>
+
+<script>
+const TOKEN = document.querySelector('meta[name="app-token"]').content;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+let STATUS = null, LIB = [], SHORTS = [], filter = "all", modalItem = null;
+let actLast = 0, actCleared = false;
+
+async function api(path, opts = {}) {
+  const o = Object.assign({headers: {}}, opts);
+  if (o.method === "POST") {
+    o.headers["X-App-Token"] = TOKEN;
+    o.headers["Content-Type"] = "application/json";
+    o.body = JSON.stringify(o.body || {});
+  }
+  const r = await fetch(path, o);
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  d._status = r.status;
+  return d;
+}
+function post(path, body) { return api(path, {method: "POST", body}); }
+
+let toastT;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function fmtSize(b) {
+  if (b == null) return "";
+  if (b > 1e9) return (b / 1e9).toFixed(2) + " GB";
+  if (b > 1e6) return (b / 1e6).toFixed(1) + " MB";
+  return Math.round(b / 1e3) + " KB";
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ---- navigation
+if (location.hash.length > 1) setTimeout(() => show(location.hash.slice(1)), 300);
+const titles = {pull: "Pull & Watch", library: "Library", messages: "Messages", shorts: "Shorts Studio", account: "Account & Settings"};
+function show(view) {
+  $$(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
+  $("#viewTitle").textContent = titles[view];
+  if (view === "library") loadLibrary();
+  if (view === "messages") loadGroups();
+  if (view === "shorts") { loadLibrary().then(() => fillShortSources()); loadShorts(); }
+  refreshStatus();
+}
+$$(".nav-btn").forEach(b => b.onclick = () => show(b.dataset.view));
+
+// ---- status
+async function refreshStatus() {
+  try {
+    const s = await api("/api/status");
+    if (!s.version) return;
+    STATUS = s;
+    const a = s.account || {};
+    $("#dotAcct").className = "dot " + (a.signed_in ? "ok" : "bad");
+    $("#pillAcct").textContent = a.signed_in ? "Signed in" : (a.expired ? "Sign-in expired" : "Not signed in");
+    $("#pillDl").textContent = s.downloads.total + (s.downloads.total === 1 ? " download" : " downloads");
+    $("#dotFf").className = "dot " + (s.ffmpeg.found ? "ok" : "warn");
+    $("#pillFf").textContent = s.ffmpeg.found ? "ffmpeg ready" : "ffmpeg missing";
+    $("#verLabel").textContent = "CLIPPA v" + s.version;
+
+    $("#welcomeBanner").hidden = !!a.signed_in;
+    $("#stAcct").textContent = a.signed_in ? "Signed in" : (a.expired ? "Expired" : "Not signed in");
+    $("#stAcctSub").textContent = a.signed_in ? (a.days_left != null ? "About " + Math.round(a.days_left) + " days until you sign in again" : "Sign-in saved")
+      : (a.problem || "Go to Account & Settings to connect");
+    $("#stDl").textContent = s.downloads.total;
+    $("#stDlSub").textContent = s.downloads.videos + " clip(s), " + s.downloads.screenshots + " screenshot(s), " + s.shorts_count + " Short(s)";
+    $("#stLast").textContent = s.last_pull ? fmtDate(s.last_pull) : "Never";
+    $("#stLastSub").textContent = s.last_pull ? new Date(s.last_pull).toLocaleDateString([], {weekday: "long"}) : "No pulls yet";
+
+    $("#acctState").textContent = a.signed_in ? ("Signed in" + (a.days_left != null ? " (about " + Math.round(a.days_left) + " days left)" : "")) : (a.expired ? "Sign-in expired" : "Not signed in");
+    $("#acctStore").textContent = a.signed_in || a.expired ? (a.encrypted ? "Encrypted with Windows (DPAPI)" : "Saved") : "...";
+    $("#ffState").textContent = s.ffmpeg.found ? s.ffmpeg.path : "Not found (Shorts disabled, pulling still works)";
+    $("#dlPath").textContent = s.folders.downloads;
+    applyJobs(s.jobs);
+  } catch (e) {
+    $("#pillAcct").textContent = "App not responding";
+    $("#dotAcct").className = "dot bad";
+  }
+}
+
+let wasPulling = false, wasShortRunning = false;
+function applyJobs(j) {
+  if (!j) return;
+  const pulling = !!(j.pull && j.pull.running), watching = !!(j.watch && j.watch.running);
+  $("#pullBtn").disabled = pulling || watching;
+  $("#debugBtn").disabled = pulling || watching;
+  const pb = $("#pullBadge");
+  pb.textContent = pulling ? "Pulling..." : (watching ? "Watch is pulling" : "Idle");
+  pb.className = "badge" + (pulling ? " on" : "");
+  const wb = $("#watchBtn");
+  wb.textContent = watching ? "Stop Watch" : "Start Watch";
+  wb.classList.toggle("danger", watching);
+  wb.classList.toggle("primary", !watching);
+  const wbg = $("#watchBadge");
+  wbg.textContent = watching ? ("On, every " + j.watch.every + " min" + (j.watch.short ? " + Shorts" : "")) : "Off";
+  wbg.className = "badge" + (watching ? " on" : "");
+  $("#watchEvery").disabled = watching; $("#watchShort").disabled = watching;
+
+  const sr = !!(j.short && j.short.running);
+  $("#renderBtn").disabled = sr;
+  const pct = (j.short && typeof j.short.progress === "number") ? Math.max(0, Math.min(100, Math.round(j.short.progress))) : 0;
+  $("#shortBar").hidden = !sr;
+  if (sr) {
+    $("#shortBarFill").style.width = (pct > 0 ? pct : 4) + "%";
+    setMsg("#shortMsg", "ok", "Rendering " + (j.short.source || "") + (pct > 0 ? " (" + pct + "%)" : " ..."));
+  }
+  if (wasShortRunning && !sr && j.short) {
+    if (j.short.error) setMsg("#shortMsg", "bad", "Couldn't make the Short: " + j.short.error);
+    else if (j.short.output) { setMsg("#shortMsg", "ok", "Done: shorts\\" + j.short.output); loadShorts(); }
+  }
+  wasShortRunning = sr;
+  if (wasPulling && !pulling) { loadLibrary().then(() => { if ($("#view-shorts").classList.contains("active")) fillShortSources(); }); refreshStatus(); }
+  wasPulling = pulling;
+}
+function setMsg(sel, kind, text) { const m = $(sel); m.className = "msg " + kind; m.textContent = text; }
+
+// ---- activity
+async function pollActivity() {
+  try {
+    const d = await api("/api/activity?since=" + actLast);
+    if (d.jobs) applyJobs(d.jobs);
+    if (d.lines && d.lines.length) {
+      const log = $("#log");
+      const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
+      const empty = log.querySelector(".empty"); if (empty) empty.remove();
+      for (const l of d.lines) {
+        const div = document.createElement("div");
+        div.className = "l" + (/^\s*\+\+/.test(l.text) ? " new" : "") + (/XX|ERROR|NEEDED|failed/i.test(l.text) ? " bad" : "");
+        div.innerHTML = '<span class="t">' + esc(l.t) + '</span>' + esc(l.text);
+        log.appendChild(div);
+      }
+      actCleared = false;
+      if (atBottom) log.scrollTop = log.scrollHeight;
+    }
+    if (typeof d.last === "number") actLast = d.last;
+  } catch (e) {}
+}
+$("#clearLog").onclick = () => { $("#log").innerHTML = '<div class="empty">Cleared.</div>'; actCleared = true; };
+
+// ---- pull & watch
+async function doPull(debug) {
+  const r = await post("/api/pull", {debug});
+  toast(r.message || (r.ok ? "Pull started." : "Couldn't start the pull."));
+  pollActivity(); refreshStatus();
+}
+$("#pullBtn").onclick = () => doPull(false);
+$("#debugBtn").onclick = () => doPull(true);
+$("#watchBtn").onclick = async () => {
+  const watching = STATUS && STATUS.jobs && STATUS.jobs.watch && STATUS.jobs.watch.running;
+  let r;
+  if (watching) r = await post("/api/watch/stop", {});
+  else r = await post("/api/watch/start", {every: parseFloat($("#watchEvery").value || "15"), short: $("#watchShort").checked});
+  toast(r.message || "");
+  pollActivity(); refreshStatus();
+};
+
+// ---- library
+async function loadLibrary() {
+  const d = await api("/api/library");
+  LIB = d.items || [];
+  renderLibrary();
+  return LIB;
+}
+function renderLibrary() {
+  const q = $("#search").value.trim().toLowerCase();
+  const items = LIB.filter(it => (filter === "all" || it.kind === filter) &&
+    (!q || (it.game || "").toLowerCase().includes(q) || it.file.toLowerCase().includes(q)));
+  const grid = $("#libGrid");
+  grid.innerHTML = "";
+  $("#libEmpty").style.display = items.length ? "none" : "block";
+  $("#libEmpty").textContent = LIB.length ? "No matches." : "No clips yet. Hit Pull Now in Pull & Watch, or save a clip from Messages.";
+  for (const it of items) {
+    const t = document.createElement("div");
+    t.className = "tile";
+    const media = it.kind === "video"
+      ? '<video src="' + it.url + '#t=0.5" preload="metadata" muted playsinline></video>'
+      : '<img src="' + it.url + '" loading="lazy" alt="">';
+    let days = "";
+    if (it.days_left != null) days = it.days_left <= 0 ? "cloud copy expired" : Math.max(0, Math.ceil(it.days_left)) + "d left in cloud";
+    t.innerHTML = '<div class="thumb">' + media + '<span class="kind">' + (it.kind === "video" ? "Video" : "Screenshot") + '</span>' +
+      '<div class="play"><span>' + (it.kind === "video" ? "&#9654;" : "&#128269;") + '</span></div></div>' +
+      '<div class="meta"><div class="game" title="' + esc(it.file) + '">' + esc(it.game || it.file) + '</div>' +
+      '<div class="line"><span>' + esc(fmtDate(it.uploaded) || fmtDate(new Date(it.mtime * 1000).toISOString())) + '</span><span>' + fmtSize(it.size) + '</span></div>' +
+      (days ? '<div class="line"><span class="days">' + esc(days) + '</span></div>' : '') + '</div>' +
+      (it.kind === "video" ? '<div class="actions"><button class="btn small mk">Make 9:16 Short</button></div>' : '');
+    t.onclick = () => openModal(it, "downloads");
+    const mk = t.querySelector(".mk");
+    if (mk) mk.onclick = (e) => { e.stopPropagation(); goShorts(it.name); };
+    grid.appendChild(t);
+  }
+}
+$("#search").oninput = renderLibrary;
+$$("#filterSeg button").forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  $$("#filterSeg button").forEach(x => x.classList.toggle("active", x === b));
+  renderLibrary();
+});
+$("#openDl").onclick = () => openFolder("downloads");
+
+async function openFolder(which) {
+  const r = await post("/api/open-folder", {which});
+  if (!r.ok) toast(r.message || "Couldn't open the folder.");
+}
+$$("[data-folder]").forEach(b => b.onclick = () => openFolder(b.dataset.folder));
+
+// ---- modal
+function openModal(it, area) {
+  modalItem = Object.assign({area}, it);
+  $("#mTitle").textContent = (it.game ? it.game + "  " : "") + it.file;
+  const stage = $("#mStage");
+  stage.innerHTML = "";
+  stage.classList.toggle("vertical", area === "shorts");
+  if (it.kind === "image") {
+    const img = document.createElement("img"); img.src = it.url; stage.appendChild(img);
+  } else {
+    const v = document.createElement("video"); v.src = it.url; v.controls = true; v.autoplay = true; stage.appendChild(v);
+  }
+  const when = it.uploaded ? "Uploaded " + fmtDate(it.uploaded) : "";
+  $("#mInfo").textContent = [when, fmtSize(it.size)].filter(Boolean).join("  |  ");
+  $("#mShort").style.display = (it.kind === "video" && area === "downloads") ? "" : "none";
+  $("#mFolder").textContent = area === "shorts" ? "Open Shorts Folder" : "Open Downloads Folder";
+  $("#modal").classList.add("open");
+}
+function closeModal() {
+  $("#modal").classList.remove("open");
+  const v = $("#mStage video"); if (v) v.pause();
+  $("#mStage").innerHTML = "";
+}
+$("#mClose").onclick = closeModal;
+$("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+$("#mShort").onclick = () => { if (modalItem) { const n = modalItem.name; closeModal(); goShorts(n); } };
+$("#mFolder").onclick = () => openFolder(modalItem && modalItem.area === "shorts" ? "shorts" : "downloads");
+
+// ---- shorts studio
+let pendingShort = null;
+function goShorts(name) { pendingShort = name; show("shorts"); }
+function fillShortSources() {
+  const sel = $("#shortSrc");
+  const vids = LIB.filter(it => it.kind === "video");
+  const prev = pendingShort || sel.value;
+  pendingShort = null;
+  sel.innerHTML = vids.length ? "" : '<option value="">No videos in downloads yet</option>';
+  for (const it of vids) {
+    const o = document.createElement("option");
+    o.value = it.name;
+    o.textContent = (it.game ? it.game + "  " : "") + it.file + (it.uploaded ? "  (" + fmtDate(it.uploaded) + ")" : "");
+    sel.appendChild(o);
+  }
+  if (prev && vids.some(v => v.name === prev)) sel.value = prev;
+  loadShortSource();
+}
+function loadShortSource() {
+  const name = $("#shortSrc").value;
+  const it = LIB.find(x => x.name === name);
+  const v = $("#shortVideo");
+  if (it && v.dataset.name !== name) { v.src = it.url; v.dataset.name = name; }
+  if (!it) { v.removeAttribute("src"); v.dataset.name = ""; }
+}
+$("#shortSrc").onchange = loadShortSource;
+$("#shortVideo").ontimeupdate = () => { $("#shortTime").textContent = $("#shortVideo").currentTime.toFixed(1) + " s"; };
+$("#shortVideo").onloadedmetadata = () => { const d = $("#shortVideo").duration; $("#shortDur").textContent = isFinite(d) ? "of " + d.toFixed(1) + " s" : ""; };
+$("#useTime").onclick = () => { $("#shortStart").value = $("#shortVideo").currentTime.toFixed(1); };
+$("#renderBtn").onclick = async () => {
+  const name = $("#shortSrc").value;
+  if (!name) { setMsg("#shortMsg", "bad", "Pick a video first."); return; }
+  const r = await post("/api/short", {name, start: $("#shortStart").value, length: $("#shortLen").value});
+  setMsg("#shortMsg", r.ok ? "ok" : "bad", r.ok ? "Rendering ..." : (r.message || "Couldn't start rendering."));
+  wasShortRunning = r.ok || wasShortRunning;
+  pollActivity();
+};
+async function loadShorts() {
+  const d = await api("/api/shorts");
+  SHORTS = d.items || [];
+  const g = $("#shortsGrid"); g.innerHTML = "";
+  $("#shortsEmpty").style.display = SHORTS.length ? "none" : "block";
+  for (const s of SHORTS) {
+    const t = document.createElement("div");
+    t.className = "shorttile";
+    t.innerHTML = '<div class="thumb"><video src="' + s.url + '#t=0.5" preload="metadata" muted playsinline></video></div>' +
+      '<div class="meta"><div class="game" title="' + esc(s.name) + '">' + esc(s.name) + '</div><div class="line"><span>' + fmtDate(new Date(s.mtime * 1000).toISOString()) + '</span></div></div>';
+    t.onclick = () => openModal(Object.assign({kind: "video", file: s.name}, s), "shorts");
+    g.appendChild(t);
+  }
+}
+$("#openShorts").onclick = () => openFolder("shorts");
+
+// ---- account
+$$("[data-open]").forEach(b => b.onclick = () => window.open(b.dataset.open, "_blank", "noopener"));
+$("#connectBtn").onclick = async () => {
+  const inp = $("#npsso");
+  const code = inp.value;
+  if (!code.trim()) { setMsg("#signinMsg", "bad", "Paste your NPSSO code first."); return; }
+  $("#connectBtn").disabled = true;
+  setMsg("#signinMsg", "ok", "Connecting...");
+  try {
+    const r = await post("/api/signin", {npsso: code});
+    inp.value = "";
+    setMsg("#signinMsg", r.ok ? "ok" : "bad", r.message || (r.ok ? "Signed in." : "Sign-in failed."));
+  } catch (e) {
+    setMsg("#signinMsg", "bad", "Couldn't reach the app.");
+  }
+  $("#connectBtn").disabled = false;
+  refreshStatus();
+};
+$("#npsso").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#connectBtn").click(); });
+$("#signoutBtn").onclick = async () => {
+  if (!confirm("Delete the saved sign-in from this PC?")) return;
+  const r = await post("/api/signout", {});
+  setMsg("#signinMsg", r.ok ? "ok" : "bad", r.message || "");
+  refreshStatus();
+};
+
+// ---- quit
+$("#quitBtn").onclick = async () => {
+  const j = STATUS && STATUS.jobs;
+  if (j && ((j.watch && j.watch.running) || (j.pull && j.pull.running)) && !confirm("A pull or Watch is running. Quit anyway?")) return;
+  try { await post("/api/quit", {}); } catch (e) {}
+  $("#closed").classList.add("show");
+  setTimeout(() => { try { window.close(); } catch (e) {} }, 300);
+};
+
+// ---- messages
+let GROUPS = [], gKind = "all", CUR = null, FEED = [], feedBefore = null, feedMore = false, tFilter = "all", groupsLoaded = false;
+let groupsInflight = null, feedSeq = 0, autoOn = true, autoBusy = false, sending = false;
+const DRAFTS = {};   // group id -> unsent reply text
+const MAX_REPLY = 1024;
+function fmtShort(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+  return d.toLocaleDateString([], {month: "short", day: "numeric"});
+}
+function initials(name) { return (name || "?").replace(/[^A-Za-z0-9]/g, " ").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?"; }
+
+async function loadGroups(force, quiet) {
+  if (groupsLoaded && !force) return;
+  if (groupsInflight) return groupsInflight;   // never overlap list loads
+  const list = $("#gList");
+  if (!GROUPS.length && !quiet) list.innerHTML = '<div class="placeholder">Loading conversations...</div>';
+  groupsInflight = (async () => {
+    try {
+      const d = await api("/api/messages/groups");
+      if (!d.ok) {
+        if (!quiet || !GROUPS.length) list.innerHTML = '<div class="placeholder">' + esc(d.message || "Couldn't load messages.") + '</div>';
+        return {ok: false, status: d._status, message: d.message || "Couldn't load messages."};
+      }
+      const next = d.groups || [];
+      const changed = JSON.stringify(next) !== JSON.stringify(GROUPS);
+      GROUPS = next;
+      groupsLoaded = true;
+      if (CUR) { const again = GROUPS.find(g => g.id === CUR.id); if (again) CUR = Object.assign({}, again); }
+      if (changed || !quiet) renderGroups();
+      return {ok: true};
+    } finally { groupsInflight = null; }
+  })();
+  return groupsInflight;
+}
+function renderGroups() {
+  const scroller = $("#gList");
+  const keepScroll = scroller.scrollTop;
+  const q = $("#gSearch").value.trim().toLowerCase();
+  const items = GROUPS.filter(g => (gKind === "all" || g.kind === gKind) &&
+    (!q || g.name.toLowerCase().includes(q) || (g.members || []).some(m => m.toLowerCase().includes(q))));
+  const list = $("#gList");
+  list.innerHTML = "";
+  if (!items.length) { list.innerHTML = '<div class="placeholder">' + (GROUPS.length ? "No matches." : "No conversations found.") + '</div>'; return; }
+  for (const g of items) {
+    const el = document.createElement("div");
+    el.className = "gitem" + (CUR && CUR.id === g.id ? " active" : "");
+    const prev = (g.last_sender ? g.last_sender + ": " : "") + (g.last_preview || "");
+    el.innerHTML = '<div class="avatar' + (g.kind === "dm" ? " dm" : "") + '">' + esc(initials(g.name)) + '</div>' +
+      '<div class="gbody"><div class="gname"><span>' + esc(g.name) + (g.unread ? '<span class="unread" title="Unread"></span>' : "") + '</span><span class="gtime">' + esc(fmtShort(g.updated)) + '</span></div>' +
+      '<div class="gprev">' + esc(prev || (g.kind === "dm" ? "DM" : g.member_count + " members")) + '</div></div>';
+    el.onclick = () => openThread(g);
+    list.appendChild(el);
+  }
+  scroller.scrollTop = keepScroll;
+}
+$("#gSearch").oninput = renderGroups;
+$("#gRefresh").onclick = () => loadGroups(true);
+$$("#gKindSeg button").forEach(b => b.onclick = () => {
+  gKind = b.dataset.k;
+  $$("#gKindSeg button").forEach(x => x.classList.toggle("active", x === b));
+  renderGroups();
+});
+$$("#tFilterSeg button").forEach(b => b.onclick = () => {
+  tFilter = b.dataset.f;
+  $$("#tFilterSeg button").forEach(x => x.classList.toggle("active", x === b));
+  renderFeed();
+});
+
+async function openThread(g) {
+  if (CUR && CUR.id !== g.id) DRAFTS[CUR.id] = $("#replyBox").value;
+  const switching = !CUR || CUR.id !== g.id;
+  CUR = g; FEED = []; feedBefore = null; feedMore = false;
+  feedSeq++;
+  renderGroups();
+  if (switching) {
+    const box = $("#replyBox");
+    box.value = DRAFTS[g.id] || "";
+    autosizeReply();
+    hideSendError();
+    setSendNote("");
+  }
+  $("#composer").hidden = false;
+  $("#tHead").style.display = "";
+  $("#tName").textContent = g.name;
+  $("#tMembers").textContent = (g.kind === "dm" ? "DM" : "Group chat") + " with " + (g.members || []).join(", ");
+  $("#feed").innerHTML = '<div class="placeholder">Loading messages...</div>';
+  await loadFeed(false);
+}
+function threadUrl(g) {
+  return "/api/messages/thread?group=" + encodeURIComponent(g.id) + "&thread=" + encodeURIComponent(g.thread_id || g.id);
+}
+async function loadFeed(older) {
+  const g = CUR; if (!g) return;
+  const feed = $("#feed");
+  const seq = ++feedSeq;
+  const prevHeight = feed.scrollHeight;
+  let url = threadUrl(g);
+  if (older && feedBefore) url += "&before=" + encodeURIComponent(feedBefore);
+  const d = await api(url);
+  if (CUR !== g || seq !== feedSeq) return;
+  if (!d.ok) { feed.innerHTML = '<div class="placeholder">' + esc(d.message || "Couldn't load messages.") + '</div>'; return; }
+  FEED = older ? (d.messages || []).concat(FEED) : (d.messages || []);
+  feedBefore = d.before; feedMore = !!d.more;
+  renderFeed();
+  if (older) feed.scrollTop = feed.scrollHeight - prevHeight; else feed.scrollTop = feed.scrollHeight;
+}
+
+function feedSignature(list) {
+  return list.map(m => {
+    const atts = (m.attachments || []).map(a => a.key + (a.saved ? "*" : "")).join(",");
+    return (m.uid || "") + "|" + m.kind + "|" + (m.text || "") + "|" + atts;
+  }).join("\n");
+}
+function nearBottom(feed) { return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80; }
+
+// Background refresh of the open thread: merges the newest page into FEED without
+// dropping older pages the user loaded, and only redraws if something changed.
+async function refreshFeedQuiet() {
+  const g = CUR; if (!g || sending) return;
+  if ($("#modal").classList.contains("open")) return;   // don't disturb a preview
+  const seq = feedSeq;
+  const d = await api(threadUrl(g));
+  if (CUR !== g || seq !== feedSeq || sending) return {ok: true};
+  if (!d.ok) return {ok: false, status: d._status, message: d.message || "Couldn't refresh chat."};
+  if ($("#modal").classList.contains("open")) return;
+  const latest = d.messages || [];
+  const latestIds = new Set(latest.map(m => m.uid));
+  let merged;
+  let keptOlder = false;
+  if (!latest.length) {
+    merged = FEED.slice();
+  } else {
+    const firstTime = latest[0].time || "";
+    const older = FEED.filter(m => !m.local && !latestIds.has(m.uid) && (m.time || "") < firstTime);
+    keptOlder = older.length > 0;
+    merged = older.concat(latest);
+  }
+  // keep a just-sent local message until Sony's list shows it
+  for (const m of FEED) {
+    if (!m.local || latestIds.has(m.uid)) continue;
+    if (latest.length && (m.time || "") < (latest[0].time || "")) continue;   // older than this page, already covered
+    const shown = latest.some(x => x.kind === "text" && x.text === m.text && (x.time || "") >= (m.sentAfter || ""));
+    if (!shown) merged.push(m);
+  }
+  if (feedSignature(merged) === feedSignature(FEED)) return;
+  const feed = $("#feed");
+  const wasNear = nearBottom(feed);
+  const oldTop = feed.scrollTop;
+  const known = new Set(FEED.map(m => m.uid));
+  const arrived = merged.some(m => !known.has(m.uid));
+  FEED = merged;
+  if (!keptOlder) { feedBefore = d.before; feedMore = !!d.more; }
+  renderFeed();
+  if (wasNear && arrived) feed.scrollTop = feed.scrollHeight;
+  else feed.scrollTop = oldTop;
+}
+function attParams(a) {
+  return {group_id: a.group_id, kind: a.kind, ugc_id: a.ugc_id || undefined, resource_id: a.resource_id || undefined};
+}
+function dayKey(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function dayLabel(iso) {
+  const d = new Date(iso), now = new Date();
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return "Today";
+  if (d.toDateString() === yest.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], {month: "short", day: "numeric", year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined});
+}
+function renderFeed() {
+  const feed = $("#feed");
+  feed.innerHTML = "";
+  if (feedMore) {
+    const b = document.createElement("button");
+    b.className = "btn small more"; b.textContent = "Load older messages";
+    b.onclick = () => loadFeed(true);
+    feed.appendChild(b);
+  }
+  const msgs = FEED.filter(m => tFilter === "all" || (m.attachments && m.attachments.length));
+  if (!msgs.length) {
+    const e = document.createElement("div"); e.className = "placeholder";
+    e.textContent = tFilter === "clips" ? "No shared clips or images in the loaded messages." + (feedMore ? " Try loading older messages." : "") : "No messages here.";
+    feed.appendChild(e);
+  }
+  let lastDay = "";
+  for (const m of msgs) {
+    const day = dayKey(m.time);
+    if (day && day !== lastDay) {
+      lastDay = day;
+      const dv = document.createElement("div");
+      dv.className = "daydiv";
+      dv.textContent = dayLabel(m.time);
+      feed.appendChild(dv);
+    }
+    const isSelf = !!(m.local || m.sender === "You");
+    const el = document.createElement("div");
+    el.className = "chatmsg" + (m.kind === "system" ? " system" : (isSelf ? " self" : ""));
+    let html = "";
+    if (m.kind !== "system") html += '<div class="who">' + esc(m.sender) + "  " + esc(fmtDate(m.time)) + '</div>';
+    let body = m.text;
+    if (m.kind === "audio") body = "Voice message (can't be saved yet)" + (body ? ": " + body : "");
+    if (m.kind === "sticker") body = "Sticker";
+    if (body) html += '<div class="bubble">' + esc(body) + '</div>';
+    for (const a of (m.attachments || [])) {
+      html += '<div class="att" data-key="' + esc(a.key) + '"><div class="pic"><span class="loading">Loading preview...</span>' +
+        '<img loading="lazy" src="' + esc(a.thumb) + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.previousElementSibling.textContent=\'Preview unavailable\';this.remove()">' +
+        '<span class="tag">' + (a.kind === "video" ? "Video clip" : "Image") + '</span>' +
+        (a.kind === "video" ? '<div class="play"><span>&#9654;</span></div>' : "") + '</div>' +
+        '<div class="abar"></div></div>';
+    }
+    el.innerHTML = html;
+    const atts = el.querySelectorAll(".att");
+    (m.attachments || []).forEach((a, i) => {
+      const box = atts[i];
+      box.querySelector(".pic").onclick = () => previewAttachment(a, m);
+      renderAttBar(box.querySelector(".abar"), a, m);
+    });
+    feed.appendChild(el);
+  }
+}
+function renderAttBar(bar, a, m) {
+  bar.innerHTML = "";
+  const pv = document.createElement("button");
+  pv.className = "btn small"; pv.textContent = a.kind === "video" ? "Preview" : "View";
+  pv.onclick = () => previewAttachment(a, m);
+  bar.appendChild(pv);
+  if (a.saved) {
+    const s = document.createElement("span"); s.className = "saved"; s.textContent = "Saved";
+    bar.appendChild(s);
+    if (a.kind === "video" && a.saved_name) {
+      const o = document.createElement("button");
+      o.className = "btn small"; o.textContent = "Open in Shorts Studio";
+      o.onclick = () => goShorts(a.saved_name);
+      bar.appendChild(o);
+    }
+  } else {
+    const sv = document.createElement("button");
+    sv.className = "btn small primary"; sv.textContent = "Save to Library";
+    sv.onclick = async () => {
+      sv.disabled = true; sv.textContent = "Saving...";
+      let progTimer = null;
+      if (a.kind === "video") {
+        progTimer = setInterval(async () => {
+          try {
+            const st = await api("/api/messages/pull-all");
+            const pr = st.saving && st.saving[a.key];
+            if (pr && pr.total > 0) sv.textContent = "Saving " + pr.done + "/" + pr.total + "...";
+          } catch (e) {}
+        }, 700);
+      }
+      try {
+        const r = await post("/api/messages/save", Object.assign(attParams(a), {sender: m.sender, time: m.time}));
+        if (r.ok) { a.saved = true; a.saved_name = r.name; toast(r.message || "Saved."); loadLibrary(); }
+        else { toast(r.message || "Couldn't save."); }
+      } finally {
+        if (progTimer) clearInterval(progTimer);
+      }
+      renderAttBar(bar, a, m);
+    };
+    bar.appendChild(sv);
+  }
+}
+async function previewAttachment(a, m) {
+  const stage = $("#mStage");
+  modalItem = null;
+  $("#mTitle").textContent = (a.kind === "video" ? "Video clip" : "Image") + " from " + (m.sender || "messages");
+  $("#mInfo").textContent = fmtDate(m.time);
+  $("#mShort").style.display = "none";
+  $("#mFolder").textContent = "Open Downloads Folder";
+  stage.classList.remove("vertical");
+  $("#modal").classList.add("open");
+  if (a.kind === "image") {
+    const u = new URL(a.thumb, location.href); u.pathname = "/api/messages/image";
+    stage.innerHTML = '<img src="' + esc(u.pathname + u.search) + '" alt="">';
+    return;
+  }
+  stage.innerHTML = '<div class="placeholder">Preparing preview...</div>';
+  const r = await post("/api/messages/save", Object.assign(attParams(a), {sender: m.sender, time: m.time, preview: true}));
+  if (!$("#modal").classList.contains("open")) return;
+  if (!r.ok) { stage.innerHTML = '<div class="placeholder">' + esc(r.message || "Couldn't load the preview.") + '</div>'; return; }
+  stage.innerHTML = "";
+  const v = document.createElement("video");
+  v.src = r.preview_url; v.controls = true; v.autoplay = true;
+  stage.appendChild(v);
+}
+$("#pullAllBtn").onclick = async () => {
+  if (!CUR) return;
+  const r = await post("/api/messages/pull-all", {group_id: CUR.id, thread_id: CUR.thread_id});
+  toast(r.message || "");
+  if (r.ok) pollPullAll();
+};
+let pullAllTimer = null;
+async function pollPullAll() {
+  clearTimeout(pullAllTimer);
+  const d = await api("/api/messages/pull-all");
+  const j = d.job || {};
+  $("#pullAllBtn").disabled = !!j.running;
+  const segTxt = (j.running && j.seg_total > 0) ? (" (" + j.seg_done + "/" + j.seg_total + ")") : "";
+  $("#pullAllBtn").textContent = j.running ? ("Saving " + (j.saved || 0) + "/" + (j.found || 0) + segTxt + "...") : "Pull All Clips";
+  if (j.running) { pullAllTimer = setTimeout(pollPullAll, 1200); return; }
+  if (j.finished_at && CUR && j.group_id === CUR.id) {
+    if (j.error) toast(j.error);
+    else toast("Pull All Clips: " + j.saved + " saved, " + j.skipped + " already saved" + (j.failed ? ", " + j.failed + " failed" : "") + ".");
+    loadLibrary();
+    if (!j.error) { const keep = CUR; const b = feedBefore; await loadFeed(false); }
+  }
+}
+
+// ---- reply composer (v1.4.0)
+function autosizeReply() {
+  const box = $("#replyBox");
+  box.style.height = "auto";
+  box.style.height = Math.min(140, Math.max(40, box.scrollHeight)) + "px";
+  const n = box.value.length;
+  $("#charCount").textContent = n > MAX_REPLY - 100 ? (n + "/" + MAX_REPLY) : "";
+}
+function hideSendError() { const e = $("#sendErr"); e.hidden = true; e.textContent = ""; }
+function showSendError(msg) { const e = $("#sendErr"); e.textContent = msg; e.hidden = false; }
+function setSendNote(msg, ok) {
+  const n = $("#sendNote");
+  n.textContent = msg || "Enter to send, Shift+Enter for a new line";
+  n.className = ok ? "sendok" : "";
+}
+function setSending(on) {
+  sending = on;
+  $("#replyBox").disabled = on;
+  $("#sendBtn").disabled = on;
+  $("#sendBtn").textContent = on ? "Sending..." : "Send";
+}
+async function sendReply() {
+  if (!CUR || sending) return;
+  const g = CUR;
+  const box = $("#replyBox");
+  const text = box.value.replace(/\r\n/g, "\n").trim();
+  hideSendError();
+  setSendNote("");
+  if (!text) { showSendError("Type a message first."); box.focus(); return; }
+  if (text.length > MAX_REPLY) { showSendError("That message is too long. Keep it under " + MAX_REPLY + " characters."); return; }
+  setSending(true);
+  let r;
+  try {
+    r = await post("/api/messages/send", {group_id: g.id, thread_id: g.thread_id || g.id, body: text});
+  } catch (e) {
+    r = {ok: false, message: "Couldn't reach CLIPPA. Check the chat before sending again."};
+  }
+  setSending(false);
+  if (!r.ok) {
+    showSendError(r.message || "Couldn't send the message.");
+    box.focus();
+    return;
+  }
+  box.value = "";
+  delete DRAFTS[g.id];
+  autosizeReply();
+  if (CUR !== g) return;
+  const sent = r.sent || {};
+  const nowIso = new Date().toISOString();
+  FEED.push({uid: sent.message_uid || ("local-" + Date.now()), kind: "text", text: sent.body || text,
+             time: sent.created || nowIso, sender: "You", attachments: [], local: true,
+             sentAfter: new Date(Date.now() - 120000).toISOString()});
+  feedSeq++;
+  renderFeed();
+  $("#feed").scrollTop = $("#feed").scrollHeight;
+  if (tFilter === "clips") setSendNote("Sent. Switch to All to see it in the chat.", true);
+  else setSendNote("Sent.", true);
+  box.focus();
+  loadGroups(true, true);
+}
+$("#replyBox").addEventListener("input", () => {
+  autosizeReply();
+  if (CUR) DRAFTS[CUR.id] = $("#replyBox").value;
+  if (!$("#sendErr").hidden) hideSendError();
+});
+$("#replyBox").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendReply(); }
+});
+$("#sendBtn").onclick = () => sendReply();
+
+// ---- auto-refresh (v1.5.0): every 15s with exponential backoff on errors/429
+const AUTO_MS = 15000;
+const AUTO_MAX_MS = 120000;
+let autoDelay = AUTO_MS, autoTimer = null, autoErrMsg = "";
+
+function messagesVisible() {
+  const v = $("#view-messages");
+  return !!v && v.classList.contains("active") && document.visibilityState === "visible";
+}
+function renderAutoPill() {
+  const b = $("#autoPill");
+  b.classList.toggle("on", autoOn && !autoErrMsg);
+  b.classList.toggle("warn", autoOn && !!autoErrMsg);
+  $("#autoLbl").textContent = autoOn ? (autoErrMsg ? "Auto: Wait" : "Auto: On") : "Auto: Off";
+  b.title = !autoOn ? "Auto-refresh is paused. Click to turn it back on."
+    : (autoErrMsg ? autoErrMsg : "Auto-refresh every 15 seconds while Messages is open. Click to pause.");
+  const note = $("#autoNote");
+  note.textContent = autoOn ? autoErrMsg : "";
+  note.hidden = !autoOn || !autoErrMsg;
+}
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (!autoOn) return;
+  autoTimer = setTimeout(autoRefreshTick, autoDelay);
+}
+$("#autoPill").onclick = () => {
+  autoOn = !autoOn;
+  autoDelay = AUTO_MS;
+  autoErrMsg = "";
+  renderAutoPill();
+  if (autoOn) autoRefreshTick();
+  else clearTimeout(autoTimer);
+};
+async function autoRefreshTick() {
+  clearTimeout(autoTimer);
+  if (!autoOn) return;
+  if (autoBusy || !messagesVisible()) { scheduleAuto(); return; }
+  autoBusy = true;
+  let err = null;
+  try {
+    const gr = await loadGroups(true, true);
+    if (gr && gr.ok === false) err = gr;
+    if (!err && CUR && messagesVisible()) {
+      const tr = await refreshFeedQuiet();
+      if (tr && tr.ok === false) err = tr;
+    }
+  } catch (e) {
+    err = {status: 0, message: "Connection hiccup"};
+  } finally { autoBusy = false; }
+  if (err) {
+    autoDelay = Math.min(AUTO_MAX_MS, autoDelay * 2);
+    const sec = Math.round(autoDelay / 1000);
+    const why = err.status === 429 ? "Sony rate limit" : (err.status === 401 ? "Sign-in needed" : "Refresh hiccup");
+    autoErrMsg = why + ", retrying in " + sec + "s";
+  } else {
+    autoDelay = AUTO_MS;
+    autoErrMsg = "";
+  }
+  renderAutoPill();
+  scheduleAuto();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && autoOn) autoRefreshTick(); });
+renderAutoPill();
+scheduleAuto();
+
+// ---- onboarding CTA & Ctrl+1..5 tab shortcuts
+$("#welcomeGo").onclick = () => { show("account"); setTimeout(() => { const el = $("#npsso"); if (el) el.focus(); }, 100); };
+const VIEW_ORDER = ["pull", "library", "messages", "shorts", "account"];
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && !e.altKey && !e.metaKey && e.key >= "1" && e.key <= "5") {
+    e.preventDefault();
+    show(VIEW_ORDER[Number(e.key) - 1]);
+  }
+});
+
+// ---- client heartbeat + window-close clean shutdown (v1.5.0)
+function sendPing() { post("/api/client/ping", {}).catch(() => {}); }
+window.addEventListener("pagehide", () => {
+  try { navigator.sendBeacon("/api/client/bye?t=" + encodeURIComponent(TOKEN), ""); } catch (e) {}
+});
+
+// ---- boot
+sendPing();
+refreshStatus();
+pollActivity();
+loadLibrary();
+setInterval(sendPing, 4000);
+setInterval(pollActivity, 1000);
+setInterval(refreshStatus, 4000);
+</script>
+</body>
+</html>

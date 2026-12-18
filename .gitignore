@@ -1,0 +1,25 @@
+# Personal data: never commit
+data/
+downloads/
+shorts/
+logs/
+*.part
+*.tmp
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# local ffmpeg copy
+ffmpeg/
+# secrets / local env
+.env
+# backups
+backup_v1_*/
+# test cache
+.pytest_cache/
+# partial downloads
+*.part.mp4
+# OS junk
+.DS_Store
+Thumbs.db
